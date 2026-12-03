@@ -84,7 +84,7 @@ setiap slug.
 | [css/login.css](./css/login.css) | Tata letak halaman login mitra. |
 | [css/dashboard.css](./css/dashboard.css) | Komponen dashboard, tab, tabel/kartu, dan jadwal. |
 | [css/admin.css](./css/admin.css) | Tampilan pengelola platform. |
-| [js/supabase-client.js](./js/supabase-client.js) | Membuat satu Supabase client untuk digunakan aplikasi. |
+| [js/supabase-client.js](./js/supabase-client.js) | Membuat client Supabase untuk sesi pengguna serta client publik tanpa sesi tersimpan. |
 | [js/api.js](./js/api.js) | Satu-satunya lapisan aplikasi yang membaca/menulis data Supabase. |
 | [js/utils.js](./js/utils.js) | Fungsi format, validasi, escape HTML, dan branding bersama. |
 | [js/landing.js](./js/landing.js) | Pemuatan direktori dan filter beranda. |
@@ -100,7 +100,7 @@ setiap slug.
 Setiap halaman yang memakai Supabase memuat script dalam urutan berikut:
 
 1. Supabase JavaScript SDK dari CDN.
-2. `supabase-client.js` membuat `window.NamaProdukSupabase`.
+2. `supabase-client.js` membuat `window.NamaProdukSupabase` untuk operasi dengan sesi pengguna dan `window.NamaProdukPublicSupabase` untuk data publik tanpa sesi tersimpan.
 3. `api.js` membuat `window.NamaProdukAPI`.
 4. `utils.js` membuat `window.NamaProdukUI`.
 5. Script khusus halaman (`landing.js`, `booking.js`, `login.js`,
@@ -256,11 +256,13 @@ lain secara mandiri.
 | Fungsi | Kegunaan |
 |---|---|
 | `client()` | Mengambil `window.NamaProdukSupabase`; melempar error eksplisit jika Supabase belum siap. |
+| `publicClient()` | Mengambil `window.NamaProdukPublicSupabase` untuk query publik tanpa memakai sesi login yang tersimpan. |
 | `throwIfError(result)` | Memeriksa properti `error` dari hasil query/RPC; melempar error atau mengembalikan `data`. |
 | `toTime(value)` | Menormalkan representasi jam dari database menjadi teks `HH:MM`. |
 | `mapMitra(row)` | Mengubah record mitra snake_case dari database menjadi bentuk objek JS, misalnya `jam_mulai` menjadi `jamMulai`. Mengembalikan `null` bila row kosong. |
 | `mapLayanan(row)` | Mengubah layanan database menjadi objek JS dan mengubah durasi/harga menjadi angka. |
 | `mapJadwal(row)` | Mengubah record jadwal mingguan menjadi nama properti JS dan format jam yang dipakai UI. |
+| `getJadwalMingguanFrom(supabaseClient, mitraId)` | Mengambil jadwal mingguan melalui client yang diberikan; direktori memakai client publik agar tidak terpengaruh sesi mitra. |
 | `mapBooking(row)` | Membentuk satu model booking untuk UI, termasuk data layanan relasi, jumlah orang, durasi, harga, status, dan waktu. Jika relasi layanan berupa array, mengambil elemen pertama. |
 | `minutes(time)` | Mengubah `HH:MM` menjadi total menit sejak tengah malam untuk membandingkan rentang waktu. |
 | `timeFromMinutes(value)` | Mengubah total menit kembali menjadi string `HH:MM`. |
@@ -483,7 +485,8 @@ callback tersebut bukan API terpisah.
 
 File ini menjalankan satu **IIFE** (fungsi yang langsung dieksekusi), bukan
 fungsi bernama yang dipanggil halaman. IIFE memeriksa SDK CDN, kemudian
-membuat client Supabase dan menyimpannya di `window.NamaProdukSupabase`.
+membuat `window.NamaProdukSupabase` untuk operasi yang mengikuti sesi login dan
+`window.NamaProdukPublicSupabase` tanpa sesi tersimpan untuk direktori publik.
 Publishable key memang boleh berada di frontend; Secret/service-role key tidak
 boleh.
 

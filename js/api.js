@@ -10,6 +10,13 @@
     return global.NamaProdukSupabase;
   }
 
+  function publicClient() {
+    if (!global.NamaProdukPublicSupabase) {
+      throw new Error("Koneksi Supabase publik belum siap. Muat ulang halaman atau periksa konfigurasi.");
+    }
+    return global.NamaProdukPublicSupabase;
+  }
+
   function throwIfError(result) {
     if (result.error) {
       throw new Error(result.error.message || "Permintaan ke database gagal.");
@@ -54,6 +61,13 @@
       istirahatMulai: toTime(row.istirahat_mulai),
       istirahatSelesai: toTime(row.istirahat_selesai),
     };
+  }
+
+  async function getJadwalMingguanFrom(supabaseClient, mitraId) {
+    let result = await supabaseClient.rpc("get_jadwal_operasional", {
+      p_mitra_id: mitraId,
+    });
+    return throwIfError(result).map(mapJadwal);
   }
 
   function mapBooking(row) {
@@ -108,13 +122,14 @@
     },
 
     async listMitraDirektori() {
-      let result = await client()
+      let publicDatabase = publicClient();
+      let result = await publicDatabase
         .from("mitra")
         .select("id, slug, nama, kategori, alamat, layanan ( id, mitra_id, nama, durasi, harga )")
         .order("nama");
       let mitra = throwIfError(result);
       return Promise.all(mitra.map(async (item) => {
-        let jadwal = await api.getJadwalMingguan(item.id);
+        let jadwal = await getJadwalMingguanFrom(publicDatabase, item.id);
         return {
           id: item.id,
           slug: item.slug,
@@ -409,10 +424,7 @@
     },
 
     async getJadwalMingguan(mitraId) {
-      let result = await client().rpc("get_jadwal_operasional", {
-        p_mitra_id: mitraId,
-      });
-      return throwIfError(result).map(mapJadwal);
+      return getJadwalMingguanFrom(client(), mitraId);
     },
 
     async simpanJadwalMingguan(mitraId, jadwal) {
