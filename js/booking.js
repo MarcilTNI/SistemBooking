@@ -29,8 +29,8 @@
       }
       ui.setPageBrand(mitra.nama, "Booking " + mitra.nama + " | " + ui.PRODUCT_NAME, mitra.nama + ", ke bagian atas halaman booking");
       updateWhatsAppLinks("Halo " + mitra.nama + ", saya ingin bertanya mengenai layanan dan booking.");
-      layanan = await api.listLayanan(mitra.id);
-      weeklySchedule = await api.getJadwalMingguan(mitra.id);
+      layanan = await api.listLayanan(mitra.id, { public: true });
+      weeklySchedule = await api.getJadwalMingguan(mitra.id, { public: true });
       document.getElementById("business-category").textContent = mitra.kategori;
       document.getElementById("business-name").textContent = mitra.nama;
       document.getElementById("business-address").textContent = mitra.alamat;

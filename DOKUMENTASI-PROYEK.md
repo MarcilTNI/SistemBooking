@@ -179,8 +179,10 @@ data/ulasan nyata.
 
 1. `booking.js` membaca query URL `mitra`.
 2. `getMitraBySlug()` mencari satu profil berdasarkan slug dan mengambil kontak
-   publik lewat RPC khusus.
-3. `listLayanan()` dan `getJadwalMingguan()` mengambil layanan dan jam usaha.
+   publik lewat RPC khusus menggunakan client publik tanpa sesi login.
+3. `listLayanan()` dan `getJadwalMingguan()` mengambil layanan dan jam usaha
+   menggunakan client publik tanpa sesi login; dashboard mitra tetap
+   menggunakan client sesi login.
 4. Pelanggan memilih layanan, jumlah orang, tanggal, dan slot.
 5. `getSlotTersedia()` meminta database menghitung ketersediaan. UI membedakan
    slot kosong, terisi, ditutup, dan lewat.
@@ -276,10 +278,10 @@ lain secara mandiri.
 |---|---|
 | `listMitra()` | Mengambil daftar ringkas mitra berdasarkan nama. |
 | `listMitraDirektori()` | Mengambil profil mitra beserta layanan berelasi dalam query direktori, lalu mengambil jadwal tiap mitra; hasil dipetakan untuk kartu beranda. |
-| `getMitraBySlug(slug)` | Mencari satu usaha berdasarkan slug; jika ada, mengubah row ke model mitra dan mengambil kontak publik melalui RPC. |
-| `getMitraPublicContact(slug)` | Memanggil RPC yang hanya mengembalikan nomor kontak usaha aktif yang diminta. |
-| `listLayanan(mitraId)` | Mengambil dan mengurutkan layanan satu mitra, lalu memetakan setiap row. |
-| `getJadwalMingguan(mitraId)` | Memanggil RPC jadwal operasional satu mitra, kemudian memetakan hasilnya. |
+| `getMitraBySlug(slug)` | Mencari satu usaha berdasarkan slug memakai client publik tanpa sesi; jika ada, mengubah row ke model mitra dan mengambil kontak publik melalui RPC. |
+| `getMitraPublicContact(slug)` | Memanggil RPC dengan client publik yang hanya mengembalikan nomor kontak usaha aktif yang diminta. |
+| `listLayanan(mitraId, options)` | Mengambil dan mengurutkan layanan satu mitra, lalu memetakan setiap row. Opsi `{ public: true }` memakai client tanpa sesi untuk halaman booking; tanpa opsi, memakai client sesi mitra untuk dashboard. |
+| `getJadwalMingguan(mitraId, options)` | Memanggil RPC jadwal operasional satu mitra, kemudian memetakan hasilnya. Opsi `{ public: true }` memakai client tanpa sesi untuk halaman booking. |
 | `simpanJadwalMingguan(mitraId, jadwal)` | Mengirim jadwal mingguan baru ke RPC database untuk divalidasi dan disimpan. |
 
 **Booking, slot, dan jadwal**
@@ -287,8 +289,8 @@ lain secara mandiri.
 | Metode | Kegunaan |
 |---|---|
 | `listBooking(mitraId, tanggal)` | Mengambil booking satu mitra, opsional dibatasi tanggal, mengurutkan dari data terbaru, dan memetakan hasil dengan `mapBooking()`. |
-| `getSlotTersedia(mitraId, layananId, tanggal, jumlahOrang)` | Meminta RPC database menghasilkan slot sesuai durasi layanan, jadwal, istirahat, booking, penutupan, waktu kini, dan jumlah orang. |
-| `buatBooking(input)` | Memanggil RPC pembuatan booking; mengirim input pemesan dan mengubah hasil RPC ke objek booking UI. Error dilempar jika database tidak mengembalikan booking. |
+| `getSlotTersedia(mitraId, layananId, tanggal, jumlahOrang)` | Meminta RPC database melalui client publik menghasilkan slot sesuai durasi layanan, jadwal, istirahat, booking, penutupan, waktu kini, dan jumlah orang. |
+| `buatBooking(input)` | Memanggil RPC pembuatan booking melalui client publik; mengirim input pemesan dan mengubah hasil RPC ke objek booking UI. Error dilempar jika database tidak mengembalikan booking. |
 | `updateStatusBooking(id, status)` | Memvalidasi status lokal, memperbarui status booking, dan mengambil row hasil update. Status yang diterima: `menunggu`, `diterima`, `dibatalkan`. |
 | `getJadwalHarian(mitraId, tanggal)` | Menggabungkan jadwal mingguan, booking, dan penutupan untuk menghasilkan slot setengah jam berstatus kosong/terisi/istirahat/ditutup/lewat. |
 | `getRingkasan(mitraId, tanggal)` | Menghitung total booking, booking menunggu, dan jumlah slot kosong pada tanggal tertentu. |

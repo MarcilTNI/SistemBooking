@@ -143,7 +143,7 @@
     },
 
     async getMitraBySlug(slug) {
-      let result = await client()
+      let result = await publicClient()
         .from("mitra")
         .select("id, slug, nama, kategori, alamat, jam_mulai, jam_selesai")
         .eq("slug", slug)
@@ -156,14 +156,15 @@
     },
 
     async getMitraPublicContact(slug) {
-      let result = await client().rpc("get_mitra_public_contact", {
+      let result = await publicClient().rpc("get_mitra_public_contact", {
         p_slug: slug,
       });
       return throwIfError(result);
     },
 
-    async listLayanan(mitraId) {
-      let result = await client()
+    async listLayanan(mitraId, options) {
+      let supabaseClient = options && options.public ? publicClient() : client();
+      let result = await supabaseClient
         .from("layanan")
         .select("id, mitra_id, nama, durasi, harga")
         .eq("mitra_id", mitraId)
@@ -206,7 +207,7 @@
     },
 
     async getSlotTersedia(mitraId, layananId, tanggal, jumlahOrang) {
-      let result = await client().rpc("get_slot_tersedia", {
+      let result = await publicClient().rpc("get_slot_tersedia", {
         p_mitra_id: mitraId,
         p_layanan_id: layananId,
         p_tanggal: tanggal,
@@ -223,7 +224,7 @@
     },
 
     async buatBooking(input) {
-      let result = await client().rpc("create_booking", {
+      let result = await publicClient().rpc("create_booking", {
         p_mitra_id: input.mitraId,
         p_layanan_id: input.layananId,
         p_tanggal: input.tanggal,
@@ -423,8 +424,9 @@
       return rows[0];
     },
 
-    async getJadwalMingguan(mitraId) {
-      return getJadwalMingguanFrom(client(), mitraId);
+    async getJadwalMingguan(mitraId, options) {
+      let supabaseClient = options && options.public ? publicClient() : client();
+      return getJadwalMingguanFrom(supabaseClient, mitraId);
     },
 
     async simpanJadwalMingguan(mitraId, jadwal) {
