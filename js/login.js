@@ -2,6 +2,7 @@
   "use strict";
   const api = window.NamaProdukAPI;
   const ui = window.NamaProdukUI;
+
   document.addEventListener("DOMContentLoaded", async () => {
     ui.applyProductName();
     const error = document.getElementById("login-error");
